@@ -457,7 +457,7 @@
       .about-text p { margin-block-end: var(--space-md); color: var(--color-text); }
       .about-text blockquote { font-style: italic; color: var(--color-text-muted); border-right: 3px solid var(--color-primary); padding-right: var(--space-md); margin-block: var(--space-md); font-family: var(--font-display); }
       .about-img { flex: 1; min-width: min(100%, 280px); text-align: center; }
-      .about-img img { max-width: 280px; width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); aspect-ratio: 1 / 1; object-fit: cover; }
+      .about-img img { display: block; margin-inline: auto; max-width: min(100%, 280px); width: 100%; height: auto; aspect-ratio: 506 / 900; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); object-fit: contain; object-position: center; }
       .about-features { display: flex; gap: var(--space-xl); flex-wrap: wrap; margin-block-start: var(--space-lg); }
       .about-feature h4 { color: var(--color-primary); font-size: var(--text-lg); margin-block-end: var(--space-xs); font-weight: 600; }
 
@@ -583,7 +583,12 @@
         .about-text { text-align: center; }
         .about-text blockquote { border-right: none; border-top: 3px solid var(--color-primary); padding-right: 0; padding-top: var(--space-sm); }
         .about-features { justify-content: center; }
+        /* Phones: the whole portrait, not a strip, and no more than about half the screen */
+        .about-img { min-width: 0; width: 100%; flex: none; }
+        .about-img img { max-width: min(100%, 230px); max-height: 55svh; width: auto; }
         .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); }
+        /* Phones: the photos are portrait (3:4), so the frame is too and nothing is cut off */
+        .gallery-card__image-wrapper { aspect-ratio: 3 / 4; }
         .section-divider { height: 60px; }
         .jerusalem-badge { bottom: max(80px, env(safe-area-inset-bottom, 80px)); left: 12px; font-size: 0.7rem; padding: 6px 14px; }
         .whatsapp-float { width: 52px; height: 52px; bottom: max(16px, env(safe-area-inset-bottom, 16px)); right: 16px; }
@@ -601,7 +606,8 @@
         .hero-signature__icon { width: 46px; height: 46px; }
       }
       @media (max-width: 480px) {
-        .gallery-grid { grid-template-columns: 1fr; }
+        .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .gallery-card__category-tag { font-size: 0.7rem; padding: 3px 9px; }
         .hero-buttons { flex-direction: column; align-items: center; }
         .btn-primary, .btn-outline { width: min(100%, 280px); justify-content: center; }
         .order-modal { padding: var(--space-sm); }
@@ -679,7 +685,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style id="sheen-and-3d">
     :root {
-      /* Fonts (Niv 23.10): Hebrew headings in Frank Ruhl Libre (Playfair has no Hebrew letters, so they fell back to Times), body in Heebo */
+      /* Fonts (23.10): Hebrew headings in Frank Ruhl Libre (Playfair has no Hebrew letters, so they fell back to Times), body in Heebo */
       --font-body: 'Heebo', 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-display: 'Playfair Display', 'Frank Ruhl Libre', 'Times New Roman', serif;
     }
@@ -2102,10 +2108,12 @@
     stage.addEventListener('pointerleave', function () { hover = false; dragging = false; });
     stage.addEventListener('pointerdown', function (e) { dragging = true; lastX = e.clientX; velocity = 0; });
     window.addEventListener('pointerup', function () { dragging = false; });
+    window.addEventListener('pointercancel', function () { dragging = false; });
     stage.addEventListener('pointermove', function (e) {
       if (!dragging) return;
+      // The ring turns with the finger: a positive angle carries the front photos to the right, so dragging right adds to it
       var dx = e.clientX - lastX; lastX = e.clientX;
-      velocity = dx * -0.25; angle += velocity;
+      velocity = dx * 0.25; angle += velocity;
     });
     function frame() {
       if (visible) {
